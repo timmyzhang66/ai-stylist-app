@@ -11,12 +11,15 @@ class Settings(BaseSettings):
     # Google AI
     google_api_key: str
     
-    # Supabase
-    supabase_url: str
-    supabase_key: str
+    # MySQL Database
+    mysql_host: str = "localhost"
+    mysql_port: int = 3306
+    mysql_user: str = "root"
+    mysql_password: str
+    mysql_database: str = "ai_stylist"
     
-    # Pinecone
-    pinecone_api_key: str
+    # Pinecone (Optional)
+    pinecone_api_key: Optional[str] = None
     
     # Redis
     redis_url: Optional[str] = None

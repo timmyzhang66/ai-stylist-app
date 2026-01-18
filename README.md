@@ -30,7 +30,7 @@ ai-stylist-app/
 ### 后端
 - **框架**: FastAPI
 - **AI模型**: Google Gemini 3 Flash
-- **数据库**: Supabase (PostgreSQL)
+- **数据库**: MySQL 8.0+
 - **向量数据库**: Pinecone
 - **缓存**: Redis
 
@@ -67,8 +67,11 @@ npx expo start
 
 ```env
 GOOGLE_API_KEY=your-google-api-key
-SUPABASE_URL=your-supabase-url
-SUPABASE_KEY=your-supabase-key
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=your-password
+MYSQL_DATABASE=ai_stylist
 PINECONE_API_KEY=your-pinecone-key
 REDIS_URL=your-redis-url
 ```

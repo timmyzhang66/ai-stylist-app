@@ -6,16 +6,41 @@
 
 - Python 3.11+
 - Node.js 18+
+- MySQL 8.0+（或使用Docker快速启动）
 - Google AI Studio API密钥（免费获取：https://aistudio.google.com/）
 
-## 步骤1: 获取代码
+## 步骤1: 准备MySQL数据库
+
+### 方式A: 使用Docker（推荐）
 
 ```bash
-# 克隆或下载项目
-cd ai-stylist-app
+# 快速启动MySQL容器
+docker run --name ai-stylist-mysql \
+  -e MYSQL_ROOT_PASSWORD=your_password \
+  -e MYSQL_DATABASE=ai_stylist \
+  -p 3306:3306 \
+  -d mysql:8.0
 ```
 
-## 步骤2: 启动后端（5分钟）
+### 方式B: 使用本地MySQL
+
+确保MySQL服务已启动，然后创建数据库：
+
+```sql
+CREATE DATABASE ai_stylist CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+## 步骤2: 初始化数据库表
+
+```bash
+# 进入项目目录
+cd ai-stylist-app
+
+# 导入数据库表结构
+mysql -u root -p ai_stylist < backend/database/schema.sql
+```
+
+## 步骤3: 启动后端（5分钟）
 
 ```bash
 # 进入后端目录
@@ -27,9 +52,13 @@ pip install -r requirements.txt
 # 创建环境变量文件
 cp .env.example .env
 
-# 编辑.env文件，至少填入Google API密钥
+# 编辑.env文件，填入必要的配置
 # GOOGLE_API_KEY=your-key-here
-# 其他字段可以暂时留空（使用内存存储）
+# MYSQL_HOST=localhost
+# MYSQL_PORT=3306
+# MYSQL_USER=root
+# MYSQL_PASSWORD=your_password
+# MYSQL_DATABASE=ai_stylist
 
 # 启动服务
 python main.py
@@ -39,7 +68,7 @@ python main.py
 
 访问 `http://localhost:8000/health` 检查服务是否正常。
 
-## 步骤3: 测试API（可选）
+## 步骤4: 测试API（可选）
 
 使用curl或Postman测试图像分析API：
 
@@ -52,7 +81,7 @@ curl -X POST http://localhost:8000/api/analyze-image \
   }'
 ```
 
-## 步骤4: 启动前端（5分钟）
+## 步骤5: 启动前端（5分钟）
 
 打开新终端：
 
@@ -67,13 +96,13 @@ npm install
 npx expo start
 ```
 
-## 步骤5: 在手机上运行
+## 步骤6: 在手机上运行
 
 1. 在手机上安装 **Expo Go** 应用（App Store或Google Play）
 2. 使用Expo Go扫描终端中显示的二维码
 3. 应用将在您的手机上启动
 
-## 步骤6: 开始体验
+## 步骤7: 开始体验
 
 1. 点击"开始穿搭咨询"
 2. 允许相机和麦克风权限
@@ -84,7 +113,19 @@ npx expo start
 
 **Q: 后端启动失败？**
 
-A: 检查是否正确填入了`GOOGLE_API_KEY`，并确保网络可以访问Google服务。
+A: 检查以下几点：
+- 是否正确填入了`GOOGLE_API_KEY`
+- MySQL服务是否正常运行
+- 数据库连接信息是否正确
+- 是否已执行数据库表结构初始化
+
+**Q: 数据库连接失败？**
+
+A: 确认MySQL服务正在运行，并检查.env文件中的连接信息是否正确。可以使用以下命令测试连接：
+
+```bash
+mysql -h localhost -u root -p -e "SELECT 1"
+```
 
 **Q: 前端无法连接后端？**
 
@@ -94,15 +135,43 @@ A: 确保后端正在运行，并且前端的`API_URL`配置正确。如果使�
 
 A: 确保已授予麦克风权限。iOS需要在真机上测试，模拟器不支持语音识别。
 
-**Q: 没有Supabase可以运行吗？**
+**Q: 不想安装MySQL可以运行吗？**
 
-A: 可以！当前版本使用内存存储会话数据，不依赖Supabase。但重启后数据会丢失。
+A: 可以使用Docker快速启动MySQL，或者暂时注释掉数据库相关代码，使用内存存储（但重启后数据会丢失）。
+
+## 使用Docker Compose一键启动（推荐）
+
+项目根目录创建`docker-compose.yml`：
+
+```yaml
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password123
+      MYSQL_DATABASE: ai_stylist
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+volumes:
+  mysql_data:
+```
+
+然后运行：
+
+```bash
+docker-compose up -d
+```
 
 ## 下一步
 
 - 阅读 [部署指南](./Deployment.md) 了解如何部署到生产环境
 - 阅读 [开发指南](./Development.md) 了解如何扩展功能
-- 配置Supabase数据库以持久化数据
+- 探索数据库表结构，了解数据模型设计
 
 ---
 
